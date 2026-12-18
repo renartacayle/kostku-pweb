@@ -3,3 +3,6 @@ Thumbs.db
 *.log
 *.tmp
 .env
+firebase_export/node_modules/
+firebase_export/serviceAccountKey.json
+

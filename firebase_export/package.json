@@ -1,0 +1,13 @@
+{
+  "name": "kostku-firestore-import",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Import KostKu JSON export into Firebase Firestore",
+  "scripts": {
+    "import": "node import_firestore.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.0.0"
+  }
+}
