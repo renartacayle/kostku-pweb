@@ -46,7 +46,7 @@ CREATE TABLE `app_meta` (
 
 LOCK TABLES `app_meta` WRITE;
 /*!40000 ALTER TABLE `app_meta` DISABLE KEYS */;
-INSERT INTO `app_meta` VALUES ('schema_version','3');
+INSERT INTO `app_meta` VALUES ('schema_version','7');
 /*!40000 ALTER TABLE `app_meta` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -156,6 +156,36 @@ INSERT INTO `kamar` VALUES (7,3,'K-105','Standard Non-AC (WC Luar)',1,'3 x 3.5 m
 UNLOCK TABLES;
 
 --
+-- Table structure for table `kamar_properti`
+--
+
+DROP TABLE IF EXISTS `kamar_properti`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `kamar_properti` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `kamar_id` int(11) NOT NULL,
+  `nama_properti` varchar(80) NOT NULL,
+  `jumlah` int(11) NOT NULL DEFAULT 1,
+  `kondisi` enum('Baik','Perlu Perbaikan','Rusak') NOT NULL DEFAULT 'Baik',
+  `keterangan` varchar(255) DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_properti_kamar` (`kamar_id`),
+  CONSTRAINT `fk_properti_kamar` FOREIGN KEY (`kamar_id`) REFERENCES `kamar` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `kamar_properti`
+--
+
+LOCK TABLES `kamar_properti` WRITE;
+/*!40000 ALTER TABLE `kamar_properti` DISABLE KEYS */;
+/*!40000 ALTER TABLE `kamar_properti` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `kost`
 --
 
@@ -220,6 +250,48 @@ LOCK TABLES `login_attempt` WRITE;
 UNLOCK TABLES;
 
 --
+-- Table structure for table `pemesanan`
+--
+
+DROP TABLE IF EXISTS `pemesanan`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `pemesanan` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `kamar_id` int(11) NOT NULL,
+  `kost_id` int(11) NOT NULL,
+  `user_id` int(11) DEFAULT NULL,
+  `nama_pemesan` varchar(100) NOT NULL,
+  `no_hp` varchar(20) NOT NULL,
+  `tanggal_masuk` date NOT NULL,
+  `tanggal_keluar` date DEFAULT NULL,
+  `durasi_bulan` int(11) NOT NULL DEFAULT 1,
+  `status_penghuni` enum('Pekerja','Mahasiswa') NOT NULL DEFAULT 'Pekerja',
+  `harga_bulanan` int(11) NOT NULL DEFAULT 0,
+  `total_harga` bigint(20) NOT NULL DEFAULT 0,
+  `catatan` varchar(255) DEFAULT NULL,
+  `status` enum('Menunggu','Dikonfirmasi','Ditolak','Dibatalkan','Selesai') NOT NULL DEFAULT 'Menunggu',
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_pemesanan_kost` (`kost_id`),
+  KEY `idx_pemesanan_kamar` (`kamar_id`),
+  KEY `idx_pemesanan_status` (`status`),
+  CONSTRAINT `fk_pemesanan_kamar` FOREIGN KEY (`kamar_id`) REFERENCES `kamar` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_pemesanan_kost` FOREIGN KEY (`kost_id`) REFERENCES `kost` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `pemesanan`
+--
+
+LOCK TABLES `pemesanan` WRITE;
+/*!40000 ALTER TABLE `pemesanan` DISABLE KEYS */;
+/*!40000 ALTER TABLE `pemesanan` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `penghuni`
 --
 
@@ -235,13 +307,15 @@ CREATE TABLE `penghuni` (
   `owner_id` int(11) DEFAULT NULL,
   `pemesanan_id` int(11) DEFAULT NULL,
   `tanggal_masuk` date NOT NULL,
+  `tanggal_keluar` date DEFAULT NULL,
+  `status_penghuni` enum('Pekerja','Mahasiswa') NOT NULL DEFAULT 'Pekerja',
   `status_sewa` enum('Aktif','Keluar') NOT NULL DEFAULT 'Aktif',
   `catatan` varchar(255) DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_penghuni_pemesanan` (`pemesanan_id`),
   KEY `idx_penghuni_kamar` (`kamar_id`),
   KEY `idx_penghuni_owner` (`owner_id`),
-  UNIQUE KEY `uq_penghuni_pemesanan` (`pemesanan_id`),
   CONSTRAINT `fk_penghuni_kamar` FOREIGN KEY (`kamar_id`) REFERENCES `kamar` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_penghuni_owner` FOREIGN KEY (`owner_id`) REFERENCES `user` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -343,7 +417,7 @@ CREATE TABLE `user` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `username` varchar(50) NOT NULL,
   `nama_lengkap` varchar(100) NOT NULL DEFAULT 'Pemilik Kost',
-  `role` enum('admin','pengisi') NOT NULL DEFAULT 'pengisi',
+  `role` enum('admin','pengisi','pencari') NOT NULL DEFAULT 'pengisi',
   `password` varchar(255) NOT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
@@ -360,10 +434,6 @@ LOCK TABLES `user` WRITE;
 INSERT INTO `user` VALUES (1,'admin','Pengelola KostKu','admin','$2y$10$BAqcctuh3OX3HwYzo8DXH.53/1bN7tAesQzAfem5NWJuB2MMN042K','2026-12-12 17:28:08'),(2,'rena','Rena','admin','$2y$10$8xxN59U791QjnY0H4EM44OqZbdQO0LWRZKEqXjlSy.F2OvjC0FTAm','2026-12-12 17:28:49'),(4,'123456','123456','pengisi','$2y$10$IQ509CBk6dQMc51y.UPxyuYDGbd6voyQN0WmAIKYeqbdO3O7KjLYy','2026-12-16 21:14:20'),(5,'novi','Novi','pengisi','$2y$10$T8u2Q/4FdV6GSEDFduv7a.rKqe1sdCmVfy0awGCxfJzqIa6MKDIZO','2026-12-16 21:47:42');
 /*!40000 ALTER TABLE `user` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Dumping routines for database 'kostku_pweb'
---
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -374,4 +444,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-16 22:43:46
+-- Dump completed on 2026-12-19  6:44:31
