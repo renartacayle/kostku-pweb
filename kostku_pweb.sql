@@ -46,76 +46,8 @@ CREATE TABLE `app_meta` (
 
 LOCK TABLES `app_meta` WRITE;
 /*!40000 ALTER TABLE `app_meta` DISABLE KEYS */;
-INSERT INTO `app_meta` VALUES ('schema_version','7');
+INSERT INTO `app_meta` VALUES ('schema_version','8');
 /*!40000 ALTER TABLE `app_meta` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `barang`
---
-
-DROP TABLE IF EXISTS `barang`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `barang` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `user_id` int(11) NOT NULL,
-  `kost_id` int(11) NOT NULL,
-  `nama_barang` varchar(120) NOT NULL,
-  `kategori` enum('Makanan','Minuman','Galon','Laundry','Preloved','Lainnya') NOT NULL DEFAULT 'Lainnya',
-  `harga` int(11) NOT NULL,
-  `stok` int(11) NOT NULL DEFAULT 0,
-  `gambar` varchar(255) DEFAULT NULL,
-  `deskripsi` text DEFAULT NULL,
-  `is_aktif` tinyint(1) NOT NULL DEFAULT 1,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`id`),
-  KEY `idx_barang_kost` (`kost_id`),
-  KEY `idx_barang_user` (`user_id`),
-  CONSTRAINT `fk_barang_kost` FOREIGN KEY (`kost_id`) REFERENCES `kost` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `fk_barang_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `barang`
---
-
-LOCK TABLES `barang` WRITE;
-/*!40000 ALTER TABLE `barang` DISABLE KEYS */;
-/*!40000 ALTER TABLE `barang` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `detail_pesanan`
---
-
-DROP TABLE IF EXISTS `detail_pesanan`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `detail_pesanan` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `pesanan_id` int(11) NOT NULL,
-  `barang_id` int(11) DEFAULT NULL,
-  `nama_barang` varchar(120) NOT NULL,
-  `harga_satuan` int(11) NOT NULL,
-  `qty` int(11) NOT NULL,
-  `subtotal` int(11) NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `idx_detail_pesanan` (`pesanan_id`),
-  KEY `idx_detail_barang` (`barang_id`),
-  CONSTRAINT `fk_detail_barang` FOREIGN KEY (`barang_id`) REFERENCES `barang` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
-  CONSTRAINT `fk_detail_pesanan` FOREIGN KEY (`pesanan_id`) REFERENCES `pesanan` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `detail_pesanan`
---
-
-LOCK TABLES `detail_pesanan` WRITE;
-/*!40000 ALTER TABLE `detail_pesanan` DISABLE KEYS */;
-/*!40000 ALTER TABLE `detail_pesanan` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -331,45 +263,6 @@ LOCK TABLES `penghuni` WRITE;
 UNLOCK TABLES;
 
 --
--- Table structure for table `pesanan`
---
-
-DROP TABLE IF EXISTS `pesanan`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `pesanan` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `kode_pesanan` varchar(30) DEFAULT NULL,
-  `user_id` int(11) NOT NULL,
-  `kost_id` int(11) DEFAULT NULL,
-  `nama_kost` varchar(120) DEFAULT NULL,
-  `nama_pemesan` varchar(100) NOT NULL,
-  `no_hp` varchar(25) NOT NULL,
-  `kamar_tujuan` varchar(30) DEFAULT NULL,
-  `catatan` varchar(255) DEFAULT NULL,
-  `total_harga` int(11) NOT NULL DEFAULT 0,
-  `status` enum('Menunggu','Diproses','Selesai','Dibatalkan') NOT NULL DEFAULT 'Menunggu',
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_pesanan_kode` (`kode_pesanan`),
-  KEY `idx_pesanan_user` (`user_id`),
-  KEY `idx_pesanan_kost` (`kost_id`),
-  CONSTRAINT `fk_pesanan_kost` FOREIGN KEY (`kost_id`) REFERENCES `kost` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
-  CONSTRAINT `fk_pesanan_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `pesanan`
---
-
-LOCK TABLES `pesanan` WRITE;
-/*!40000 ALTER TABLE `pesanan` DISABLE KEYS */;
-/*!40000 ALTER TABLE `pesanan` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
 -- Table structure for table `tagihan`
 --
 
@@ -444,4 +337,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-19  6:44:31
+-- Dump completed on 2026-12-19  6:45:44

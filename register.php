@@ -126,7 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <?php endif; ?>
                     <h2 class="fw-bold mb-1" style="letter-spacing: -0.025em; font-size: 1.6rem;">Daftar Akun KostKu</h2>
                     <p class="small mb-0" style="color: var(--text-secondary);">
-                        Buat akun pengisi kost untuk memasang kost, kamar, dan katalog barang Anda sendiri.
+                        Buat akun pemilik atau pencari kost untuk mengelola atau memesan kamar dengan mudah.
                     </p>
                 </div>
 

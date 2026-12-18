@@ -211,13 +211,13 @@ if (isset($_POST['hapus_kost'])) {
         js_alert_redirect('Kost tidak bisa dihapus karena masih ada penghuni aktif. Keluarkan atau pindahkan penghuni terlebih dahulu.', 'admin.php?page=kost&mode=kelola');
     }
 
-    $stmtCek = $conn->prepare("SELECT COUNT(*) FROM pesanan WHERE kost_id = ? AND status IN ('Menunggu','Diproses')");
+    $stmtCek = $conn->prepare("SELECT COUNT(*) FROM pemesanan WHERE kost_id = ? AND status IN ('Menunggu','Dikonfirmasi')");
     $stmtCek->bind_param('i', $id);
     $stmtCek->execute();
-    $pesananAktif = (int) ($stmtCek->get_result()->fetch_row()[0] ?? 0);
+    $pemesananAktif = (int) ($stmtCek->get_result()->fetch_row()[0] ?? 0);
     $stmtCek->close();
-    if ($pesananAktif > 0) {
-        js_alert_redirect('Kost tidak bisa dihapus karena masih ada pesanan yang belum selesai.', 'admin.php?page=kost&mode=kelola');
+    if ($pemesananAktif > 0) {
+        js_alert_redirect('Kost tidak bisa dihapus karena masih ada pemesanan kamar yang menunggu atau dikonfirmasi.', 'admin.php?page=kost&mode=kelola');
     }
 
     $files = [];
@@ -227,7 +227,6 @@ if (isset($_POST['hapus_kost'])) {
         foreach ([
             ["SELECT gambar, video FROM kost WHERE id = ?", 'kost'],
             ["SELECT gambar, video FROM kamar WHERE kost_id = ?", 'kamar'],
-            ["SELECT gambar, NULL AS video FROM barang WHERE kost_id = ?", 'barang'],
         ] as $q) {
             $s = $conn->prepare($q[0]);
             $s->bind_param('i', $id);
@@ -524,8 +523,8 @@ $flashData = is_array($kostFlash) && is_array($kostFlash['data'] ?? null) ? $kos
                                                         <input type="hidden" name="id" value="<?= $id ?>" />
                                                         Yakin akan menghapus kost <strong><?= esc($row['nama_kost']) ?></strong>?
                                                         <div class="text-secondary small mt-2">
-                                                            Seluruh <strong><?= (int) $row['total_kamar'] ?> kamar</strong> dan katalog barang kost ini ikut terhapus.
-                                                            Kost yang masih punya penghuni aktif atau pesanan berjalan tidak bisa dihapus.
+                                                            Seluruh <strong><?= (int) $row['total_kamar'] ?> kamar</strong> di kost ini ikut terhapus.
+                                                            Kost yang masih punya penghuni aktif atau pemesanan berjalan tidak bisa dihapus.
                                                         </div>
                                                     </div>
                                                     <div class="modal-footer">

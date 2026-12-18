@@ -107,7 +107,7 @@ function gambar_bawaan(): array
 }
 
 /**
- * Hapus file gambar upload jika bukan gambar bawaan dan tidak dipakai kamar/kost/barang lain.
+ * Hapus file gambar upload jika bukan gambar bawaan dan tidak dipakai kamar atau kost lain.
  */
 function hapus_gambar_aman(mysqli $conn, ?string $filename): void
 {
@@ -115,7 +115,7 @@ function hapus_gambar_aman(mysqli $conn, ?string $filename): void
     if ($base === '' || in_array($base, gambar_bawaan(), true)) {
         return;
     }
-    foreach (['kamar', 'kost', 'barang'] as $tabel) {
+    foreach (['kamar', 'kost'] as $tabel) {
         $stmt = $conn->prepare("SELECT COUNT(*) FROM `$tabel` WHERE gambar = ?");
         $stmt->bind_param('s', $base);
         $stmt->execute();
@@ -164,20 +164,6 @@ function hapus_video_aman(mysqli $conn, ?string $filename): void
     }
 }
 
-/** Ikon kategori barang. */
-function ikon_kategori(string $kategori): string
-{
-    return match ($kategori) {
-        'Makanan' => 'bi-egg-fried',
-        'Minuman' => 'bi-cup-hot',
-        'Galon' => 'bi-droplet-half',
-        'Laundry' => 'bi-basket2',
-        'Preloved' => 'bi-recycle',
-        default => 'bi-bag',
-    };
-}
-
-const KATEGORI_BARANG = ['Makanan', 'Minuman', 'Galon', 'Laundry', 'Preloved', 'Lainnya'];
 const TIPE_KOST = ['Putra', 'Putri', 'Campur'];
 
 function badge_tipe_kost(string $tipe): string
@@ -188,15 +174,4 @@ function badge_tipe_kost(string $tipe): string
         default => 'text-bg-secondary',
     };
     return '<span class="badge ' . $kelas . ' rounded-pill px-2">' . esc($tipe) . '</span>';
-}
-
-function pill_status_pesanan(string $status): string
-{
-    $kelas = match ($status) {
-        'Menunggu' => 'status-perbaikan',
-        'Diproses' => 'status-terisi',
-        'Selesai' => 'status-tersedia',
-        default => 'status-terisi',
-    };
-    return '<span class="status-pill ' . $kelas . '">' . esc($status) . '</span>';
 }

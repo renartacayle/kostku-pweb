@@ -261,7 +261,7 @@ foreach ($users as $uRow) {
                         </button>
                     </form>
                     <div class="small mt-4" style="color: var(--text-muted);">
-                        Sebagai Pengisi Kost, Anda hanya dapat melihat dan mengubah data kost, kamar, penghuni, barang, dan pesanan milik Anda sendiri.
+                        Sebagai Pengisi Kost, Anda hanya dapat melihat dan mengubah data kost, kamar, penghuni, dan pemesanan milik Anda sendiri.
                     </div>
                 </div>
             </div>

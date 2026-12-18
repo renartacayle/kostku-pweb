@@ -10,11 +10,11 @@ declare(strict_types=1);
  *   - user.role (akun lama otomatis menjadi 'admin' supaya hak aksesnya tidak berubah)
  *   - tabel kost + kamar.kost_id (kamar lama masuk ke kost bawaan "KostKu Residence Semarang")
  *   - penghuni.owner_id
- *   - tabel barang, pesanan, detail_pesanan
  *   - (v4) tabel kamar_properti dan pemesanan (booking kamar oleh pencari kost)
+ *   - (v8) pembersihan tabel legacy toko (barang, pesanan, detail_pesanan)
  */
 
-const KOSTKU_SCHEMA_VERSION = 7;
+const KOSTKU_SCHEMA_VERSION = 8;
 
 function kostku_scalar(mysqli $conn, string $sql, string $types = '', array $params = []): int
 {
@@ -198,81 +198,8 @@ function kostku_ensure_schema(mysqli $conn): void
         $conn->query("ALTER TABLE `penghuni` ADD CONSTRAINT `fk_penghuni_owner` FOREIGN KEY (`owner_id`) REFERENCES `user` (`id`) ON DELETE SET NULL ON UPDATE CASCADE");
     }
 
-    // ---- 5. katalog barang, keranjang & pesanan ---------------------------
-    $barangBaru = !kostku_table_exists($conn, 'barang');
-    $conn->query("CREATE TABLE IF NOT EXISTS `barang` (
-        `id` int(11) NOT NULL AUTO_INCREMENT,
-        `user_id` int(11) NOT NULL,
-        `kost_id` int(11) NOT NULL,
-        `nama_barang` varchar(120) NOT NULL,
-        `kategori` enum('Makanan','Minuman','Galon','Laundry','Preloved','Lainnya') NOT NULL DEFAULT 'Lainnya',
-        `harga` int(11) NOT NULL,
-        `stok` int(11) NOT NULL DEFAULT 0,
-        `gambar` varchar(255) DEFAULT NULL,
-        `deskripsi` text DEFAULT NULL,
-        `is_aktif` tinyint(1) NOT NULL DEFAULT 1,
-        `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        PRIMARY KEY (`id`),
-        KEY `idx_barang_kost` (`kost_id`),
-        KEY `idx_barang_user` (`user_id`),
-        CONSTRAINT `fk_barang_kost` FOREIGN KEY (`kost_id`) REFERENCES `kost` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-        CONSTRAINT `fk_barang_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-
-    $conn->query("CREATE TABLE IF NOT EXISTS `pesanan` (
-        `id` int(11) NOT NULL AUTO_INCREMENT,
-        `kode_pesanan` varchar(30) DEFAULT NULL,
-        `user_id` int(11) NOT NULL,
-        `kost_id` int(11) DEFAULT NULL,
-        `nama_kost` varchar(120) DEFAULT NULL,
-        `nama_pemesan` varchar(100) NOT NULL,
-        `no_hp` varchar(25) NOT NULL,
-        `kamar_tujuan` varchar(30) DEFAULT NULL,
-        `catatan` varchar(255) DEFAULT NULL,
-        `total_harga` int(11) NOT NULL DEFAULT 0,
-        `status` enum('Menunggu','Diproses','Selesai','Dibatalkan') NOT NULL DEFAULT 'Menunggu',
-        `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-        PRIMARY KEY (`id`),
-        UNIQUE KEY `uq_pesanan_kode` (`kode_pesanan`),
-        KEY `idx_pesanan_user` (`user_id`),
-        KEY `idx_pesanan_kost` (`kost_id`),
-        CONSTRAINT `fk_pesanan_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-        CONSTRAINT `fk_pesanan_kost` FOREIGN KEY (`kost_id`) REFERENCES `kost` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-
-    $conn->query("CREATE TABLE IF NOT EXISTS `detail_pesanan` (
-        `id` int(11) NOT NULL AUTO_INCREMENT,
-        `pesanan_id` int(11) NOT NULL,
-        `barang_id` int(11) DEFAULT NULL,
-        `nama_barang` varchar(120) NOT NULL,
-        `harga_satuan` int(11) NOT NULL,
-        `qty` int(11) NOT NULL,
-        `subtotal` int(11) NOT NULL,
-        PRIMARY KEY (`id`),
-        KEY `idx_detail_pesanan` (`pesanan_id`),
-        KEY `idx_detail_barang` (`barang_id`),
-        CONSTRAINT `fk_detail_pesanan` FOREIGN KEY (`pesanan_id`) REFERENCES `pesanan` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-        CONSTRAINT `fk_detail_barang` FOREIGN KEY (`barang_id`) REFERENCES `barang` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-
-    // Contoh data katalog agar halaman katalog tidak kosong saat pertama kali dicoba.
-    if ($barangBaru && $defaultKostId > 0 && $firstAdmin > 0) {
-        $seed = [
-            ['Air Galon Isi Ulang 19L', 'Galon', 6000, 40, 'Air mineral isi ulang 19 liter, diantar sampai depan kamar.'],
-            ['Laundry Kiloan Express', 'Laundry', 7000, 999, 'Cuci + setrika per kilogram, selesai 1 hari. Harga per kg.'],
-            ['Mie Instan Goreng (Dus)', 'Makanan', 105000, 12, 'Satu dus isi 40 bungkus mie instan goreng.'],
-            ['Kopi Susu Gula Aren', 'Minuman', 15000, 30, 'Kopi susu gula aren dingin, cup 350 ml.'],
-            ['Kipas Angin Meja (Bekas)', 'Preloved', 85000, 2, 'Kipas angin meja kondisi baik, bekas penghuni sebelumnya.'],
-            ['Paket Sabun Mandi & Sampo', 'Lainnya', 28000, 20, 'Paket kebutuhan mandi harian untuk anak kost.'],
-        ];
-        $stmt = $conn->prepare("INSERT INTO barang (user_id, kost_id, nama_barang, kategori, harga, stok, deskripsi) VALUES (?, ?, ?, ?, ?, ?, ?)");
-        foreach ($seed as $s) {
-            $stmt->bind_param('iissiis', $firstAdmin, $defaultKostId, $s[0], $s[1], $s[2], $s[3], $s[4]);
-            $stmt->execute();
-        }
-        $stmt->close();
-    }
+    // ---- 5. bersihkan tabel legacy toko (barang, pesanan, detail_pesanan) ----
+    $conn->query("DROP TABLE IF EXISTS `detail_pesanan`, `pesanan`, `barang`");
 
     // ---- v4: properti per kamar + pemesanan kamar ---------------------------
     $conn->query("CREATE TABLE IF NOT EXISTS `kamar_properti` (
