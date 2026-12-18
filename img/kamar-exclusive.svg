@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360">
+  <rect width="600" height="360" fill="#ecfeff"/>
+  <rect x="36" y="30" width="528" height="300" rx="18" fill="#ffffff" stroke="#67e8f9" stroke-width="3"/>
+  <!-- Smart TV -->
+  <rect x="360" y="75" width="155" height="90" rx="8" fill="#0f172a" stroke="#334155" stroke-width="3"/>
+  <rect x="370" y="85" width="135" height="70" rx="4" fill="#0284c7"/>
+  <!-- Bed Queen -->
+  <rect x="72" y="175" width="250" height="105" rx="12" fill="#0d9488"/>
+  <rect x="72" y="142" width="28" height="138" rx="6" fill="#115e59"/>
+  <rect x="112" y="188" width="60" height="32" rx="7" fill="#ffffff"/>
+  <rect x="112" y="226" width="60" height="32" rx="7" fill="#ffffff"/>
+  <rect x="182" y="186" width="128" height="82" rx="8" fill="#99f6e4"/>
+  <!-- Desk & Chair -->
+  <rect x="355" y="215" width="165" height="14" rx="4" fill="#334155"/>
+  <rect x="372" y="229" width="12" height="51" fill="#334155"/>
+  <rect x="492" y="229" width="12" height="51" fill="#334155"/>
+  <!-- Label -->
+  <rect x="65" y="58" width="215" height="36" rx="18" fill="#ccfbf1"/>
+  <text x="172" y="81" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#0f766e">EXCLUSIVE KM DALAM</text>
+</svg>

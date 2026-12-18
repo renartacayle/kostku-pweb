@@ -1,0 +1,580 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root,
+[data-theme="light"] {
+    --bg-main: #f1f5f9;
+    --bg-primary: #ffffff;
+    --bg-secondary: #e2e8f0;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f8fafc;
+    --bg-glass: rgba(255, 255, 255, 0.94);
+    --bg-input: #f8fafc;
+
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+
+    --accent-primary: #2563eb;
+    --accent-primary-hover: #1d4ed8;
+    --accent-soft: #60a5fa;
+    --accent-teak: #d97706;
+    --accent-emerald: #10b981;
+    --accent-crimson: #dc2626;
+
+    --border-color: rgba(15, 23, 42, 0.08);
+    --border-light: rgba(15, 23, 42, 0.14);
+    --border-accent: rgba(37, 99, 235, 0.35);
+
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 6px 18px -3px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    --shadow-lg: 0 20px 35px -10px rgba(15, 23, 42, 0.12);
+    --shadow-glow: 0 4px 12px rgba(37, 99, 235, 0.30);
+
+    --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+[data-theme="dark"] {
+    --bg-main: #080d1a;
+    --bg-primary: #0e1726;
+    --bg-secondary: #131f37;
+    --bg-card: rgba(14, 23, 38, 0.96);
+    --bg-card-hover: rgba(19, 31, 55, 0.98);
+    --bg-glass: rgba(8, 13, 26, 0.94);
+    --bg-input: rgba(255, 255, 255, 0.04);
+
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+
+    --accent-primary: #2563eb;
+    --accent-primary-hover: #1d4ed8;
+    --accent-soft: #60a5fa;
+    --accent-teak: #f59e0b;
+    --accent-emerald: #10b981;
+    --accent-crimson: #ef4444;
+
+    --border-color: rgba(255, 255, 255, 0.08);
+    --border-light: rgba(255, 255, 255, 0.16);
+    --border-active: rgba(59, 130, 246, 0.40);
+    --border-accent: rgba(59, 130, 246, 0.40);
+
+    --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 20px 35px -10px rgba(0, 0, 0, 0.65);
+    --shadow-glow: 0 4px 18px rgba(37, 99, 235, 0.35);
+}
+
+html,
+body {
+    background-color: var(--bg-main) !important;
+    color: var(--text-primary) !important;
+    font-family: var(--font-main) !important;
+    -webkit-font-smoothing: antialiased;
+}
+
+.mono-num {
+    font-family: var(--font-mono) !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.text-electric {
+    color: var(--accent-primary) !important;
+}
+
+[data-theme="dark"] .text-electric {
+    color: var(--accent-soft) !important;
+}
+
+/* Sticky Glass Navbar (exact kostku.riuph.me .glass-nav) */
+.kostku-nav {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    background: var(--bg-glass) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.kostku-brand-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    object-fit: contain;
+    box-shadow: var(--shadow-glow);
+}
+
+.kostku-brand-text {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+}
+
+/* Buttons matching Home.jsx */
+.btn-kostku-primary {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    color: #ffffff !important;
+    font-weight: 700;
+    border-radius: 10px;
+    transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.2s ease, filter 0.2s ease;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+}
+
+.btn-kostku-primary:hover {
+    color: #ffffff !important;
+    filter: brightness(1.06);
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+}
+
+.btn-kostku-primary:active {
+    transform: scale(0.98) translateY(1px);
+}
+
+.btn-kostku-emerald {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    border: none;
+    color: #ffffff !important;
+    font-weight: 800;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1), filter 0.2s ease;
+}
+
+.btn-kostku-emerald:hover {
+    color: #ffffff !important;
+    filter: brightness(1.05);
+}
+
+.btn-kostku-emerald:active {
+    transform: scale(0.98) translateY(1px);
+}
+
+.btn-kostku-ghost {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary) !important;
+    font-weight: 600;
+    border-radius: 10px;
+    transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1), background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-kostku-ghost:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-light);
+}
+
+.btn-kostku-ghost:active {
+    transform: scale(0.98) translateY(1px);
+}
+
+/* Search-First Hero (exact kostku.riuph.me gradient & ambient glow) */
+.kostku-hero {
+    position: relative;
+    background: linear-gradient(180deg, var(--bg-main) 0%, var(--bg-primary) 100%);
+    border-bottom: 1px solid var(--border-color);
+    overflow: hidden;
+    padding: clamp(1.75rem, 4vw, 3.25rem) 0 clamp(1.75rem, 3.5vw, 2.5rem);
+}
+
+.kostku-hero-glow {
+    position: absolute;
+    top: -15%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(820px, 100%);
+    height: 420px;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.15) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.kostku-hero-title {
+    font-size: clamp(1.55rem, 4.2vw, 3.15rem);
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+}
+
+/* Pill Search Cockpit (exact Home.jsx .home-search-cockpit) */
+.home-search-cockpit {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    padding: 10px 12px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    max-width: 820px;
+    margin: 0 auto 1.75rem;
+    text-align: left;
+}
+
+.home-search-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    background: var(--bg-card-hover);
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    flex: 1;
+    min-width: 0;
+}
+
+.home-search-field label {
+    display: block;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 1px;
+}
+
+.home-search-field input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+.home-search-field input::placeholder {
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.home-search-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+    .home-search-cockpit {
+        flex-direction: column;
+        align-items: stretch;
+        border-radius: 20px;
+    }
+    .home-search-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* 3 Value Prop Marketing Cards */
+.hero-marketing-desktop {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    max-width: 1080px;
+    margin: 0 auto;
+    text-align: left;
+}
+
+@media (max-width: 768px) {
+    .hero-marketing-desktop {
+        grid-template-columns: 1fr;
+    }
+}
+
+.hero-marketing-banner-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 1.15rem 1.25rem;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hero-marketing-banner-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+/* 4-Column Verified Listing Grid (matching .koleksi-grid-4x2) */
+.koleksi-grid-4x2 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.15rem;
+}
+
+@media (max-width: 1120px) {
+    .koleksi-grid-4x2 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 820px) {
+    .koleksi-grid-4x2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 540px) {
+    .koleksi-grid-4x2 {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* KostCard (exact Home.jsx KostCard styling) */
+.kostku-card {
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 20px !important;
+    box-shadow: var(--shadow-md);
+    color: var(--text-primary) !important;
+    overflow: hidden;
+    transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kostku-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--border-accent) !important;
+    box-shadow: var(--shadow-lg);
+}
+
+.kostku-static-card {
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 20px !important;
+    box-shadow: var(--shadow-sm);
+    color: var(--text-primary) !important;
+}
+
+.kostku-card-img-wrap {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--bg-secondary);
+}
+
+.kostku-room-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+}
+
+.kostku-card:hover .kostku-room-img {
+    transform: scale(1.03);
+}
+
+.facility-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    background: rgba(37, 99, 235, 0.08);
+    color: #1d4ed8;
+    border: 1px solid rgba(37, 99, 235, 0.20);
+    border-radius: 6px;
+    font-size: 0.69rem;
+    font-weight: 600;
+}
+
+[data-theme="dark"] .facility-pill {
+    background: rgba(37, 99, 235, 0.14);
+    color: #93c5fd;
+    border-color: rgba(37, 99, 235, 0.28);
+}
+
+/* Status Pills */
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.status-tersedia {
+    background: rgba(16, 185, 129, 0.15);
+    color: #059669;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+[data-theme="dark"] .status-tersedia {
+    color: #34d399;
+}
+
+.status-terisi {
+    background: rgba(100, 116, 139, 0.15);
+    color: #475569;
+    border: 1px solid rgba(100, 116, 139, 0.28);
+}
+
+[data-theme="dark"] .status-terisi {
+    color: #cbd5e1;
+}
+
+.status-perbaikan {
+    background: rgba(245, 158, 11, 0.15);
+    color: #b45309;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+[data-theme="dark"] .status-perbaikan {
+    color: #fbbf24;
+}
+
+/* Showcase Section (matching SpatialBentoShowcase.jsx) */
+.showcase-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+}
+
+/* Auth Panel (Login) */
+.kostku-auth-bg {
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 20%, rgba(37, 99, 235, 0.15) 0%, var(--bg-main) 70%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.auth-panel-static {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    padding: clamp(1.35rem, 3.5vw, 2rem);
+}
+
+/* Admin Sidebar Layout (exact Sidebar.jsx) */
+.admin-shell {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+.admin-sidebar {
+    width: 265px;
+    background: var(--bg-glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-right: 1px solid var(--border-color);
+    padding: 1.35rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    flex-shrink: 0;
+}
+
+.admin-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    text-decoration: none;
+    color: var(--text-secondary);
+    border: 1px solid transparent;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: all 0.15s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.admin-nav-link:hover {
+    color: var(--text-primary);
+    background: rgba(37, 99, 235, 0.08);
+}
+
+.admin-nav-link.active {
+    color: var(--accent-primary);
+    background: rgba(37, 99, 235, 0.14);
+    border-color: rgba(59, 130, 246, 0.35);
+    font-weight: 700;
+}
+
+[data-theme="dark"] .admin-nav-link.active {
+    color: #ffffff;
+    background: rgba(37, 99, 235, 0.22);
+}
+
+@media (max-width: 991.98px) {
+    .admin-sidebar {
+        display: none;
+    }
+}
+
+/* Admin Tables & Controls */
+.kostku-table-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+}
+
+.kostku-table thead th {
+    background: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+    border-bottom: 1px solid var(--border-light) !important;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    padding: 0.85rem 0.9rem;
+}
+
+.kostku-table tbody td {
+    background: transparent !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+    padding: 0.85rem 0.9rem;
+}
+
+.kostku-input {
+    background-color: var(--bg-input) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-light) !important;
+    border-radius: 10px !important;
+}
+
+.kostku-input:focus {
+    border-color: var(--accent-primary) !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18) !important;
+}
+
+.kostku-footer {
+    background: var(--bg-primary);
+    border-top: 1px solid var(--border-color);
+    color: var(--text-muted);
+}
+
+#scrollTopBtn {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    display: none;
+    z-index: 1030;
+    width: 44px;
+    height: 44px;
+}
