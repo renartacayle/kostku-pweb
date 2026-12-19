@@ -12,32 +12,40 @@ if (!in_array($filterStatus, $allowedFilter, true)) {
     $filterStatus = 'semua';
 }
 
-$sql = "SELECT k.id, k.kode_kamar, k.tipe_kamar, k.lantai, k.ukuran, k.harga_bulanan, k.fasilitas, k.status, k.gambar, k.video,
-               k.kost_id, ko.nama_kost, ko.kota, ko.no_wa
-        FROM kamar k LEFT JOIN kost ko ON ko.id = k.kost_id WHERE 1=1";
-$params = [];
-$types = '';
+$kostHasil = [];
+$sedangCari = ($keyword !== '' || $filterStatus !== 'semua');
 
-if ($filterStatus !== 'semua') {
-    $sql .= " AND k.status=?";
-    $params[] = $filterStatus;
-    $types .= 's';
-}
-if ($keyword !== '') {
-    $sql .= " AND (k.kode_kamar LIKE ? OR k.tipe_kamar LIKE ? OR k.fasilitas LIKE ? OR ko.nama_kost LIKE ? OR ko.kota LIKE ? OR ko.alamat LIKE ?)";
-    $like = '%' . $keyword . '%';
-    array_push($params, $like, $like, $like, $like, $like, $like);
-    $types .= 'ssssss';
-}
-$sql .= " ORDER BY ko.nama_kost ASC, k.kode_kamar ASC";
+if ($sedangCari) {
+    $sql = "SELECT DISTINCT ko.id, ko.nama_kost, ko.tipe_kost, ko.kota, ko.alamat, ko.gambar,
+                   (SELECT COUNT(*) FROM kamar k2 WHERE k2.kost_id = ko.id AND k2.status = 'Tersedia') AS tersedia,
+                   (SELECT MIN(k2.harga_bulanan) FROM kamar k2 WHERE k2.kost_id = ko.id) AS harga_min
+            FROM kost ko
+            LEFT JOIN kamar k ON k.kost_id = ko.id
+            WHERE 1=1";
+    $params = [];
+    $types = '';
 
-$stmtList = $conn->prepare($sql);
-if ($types !== '') {
-    $stmtList->bind_param($types, ...$params);
+    if ($filterStatus !== 'semua') {
+        $sql .= " AND k.status=?";
+        $params[] = $filterStatus;
+        $types .= 's';
+    }
+    if ($keyword !== '') {
+        $sql .= " AND (k.kode_kamar LIKE ? OR k.tipe_kamar LIKE ? OR k.fasilitas LIKE ? OR ko.nama_kost LIKE ? OR ko.kota LIKE ? OR ko.alamat LIKE ? OR ko.fasilitas_umum LIKE ?)";
+        $like = '%' . $keyword . '%';
+        array_push($params, $like, $like, $like, $like, $like, $like, $like);
+        $types .= 'sssssss';
+    }
+    $sql .= " ORDER BY tersedia DESC, ko.nama_kost ASC";
+
+    $stmtList = $conn->prepare($sql);
+    if ($types !== '') {
+        $stmtList->bind_param($types, ...$params);
+    }
+    $stmtList->execute();
+    $kostHasil = $stmtList->get_result()->fetch_all(MYSQLI_ASSOC);
+    $stmtList->close();
 }
-$stmtList->execute();
-$kamars = $stmtList->get_result()->fetch_all(MYSQLI_ASSOC);
-$stmtList->close();
 
 $kostPilihan = $conn->query("SELECT ko.id, ko.nama_kost, ko.tipe_kost, ko.kota, ko.alamat, ko.gambar,
         (SELECT COUNT(*) FROM kamar k WHERE k.kost_id = ko.id AND k.status = 'Tersedia') AS tersedia,
@@ -236,59 +244,53 @@ if ($resSum) {
         </div>
     </section>
 
-    <!-- Section 2: Jelajahi Kost & Hasil Pencarian Kamar -->
+    <!-- Section 2: Jelajahi Kost / Hasil Pencarian Kost -->
     <main id="kamar" class="container-fluid px-3 px-md-4 py-5" style="max-width: 1280px;">
-        <?php if ($keyword !== '' || $filterStatus !== 'semua'): ?>
-        <section id="hasil-pencarian" class="mb-5">
+        <?php if ($sedangCari): ?>
+        <section id="hasil-pencarian" class="mb-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div>
-                    <h2 class="fw-bold mb-0" style="font-size: clamp(1.3rem, 3vw, 1.7rem); letter-spacing: -0.02em;">Hasil Pencarian Kamar</h2>
+                    <h2 class="fw-bold mb-0" style="font-size: clamp(1.3rem, 3vw, 1.7rem); letter-spacing: -0.02em;">Hasil Pencarian Kost</h2>
                     <div class="small" style="color: var(--text-secondary);">
-                        Ditemukan <b class="mono-num"><?= count($kamars) ?></b> kamar<?= $keyword !== '' ? ' untuk "' . esc($keyword) . '"' : '' ?><?= $filterStatus !== 'semua' ? ' (' . esc($filterStatus) . ')' : '' ?>.
+                        Ditemukan <b class="mono-num"><?= count($kostHasil) ?></b> kost<?= $keyword !== '' ? ' untuk "' . esc($keyword) . '"' : '' ?><?= $filterStatus !== 'semua' ? ' (status kamar: ' . esc($filterStatus) . ')' : '' ?>.
                     </div>
                 </div>
                 <a href="index.php#kamar" class="btn btn-sm btn-kostku-ghost px-3 py-2">Reset Pencarian</a>
             </div>
-            <?php if (empty($kamars)): ?>
+            <?php if (empty($kostHasil)): ?>
                 <div class="kostku-static-card p-4 text-center small" style="color: var(--text-secondary);">
-                    Tidak ada kamar yang cocok dengan kata kunci atau filter status tersebut.
+                    Tidak ada kost yang cocok dengan kata kunci atau filter status tersebut.
                 </div>
             <?php else: ?>
-                <div class="row g-3">
-                    <?php foreach ($kamars as $km): ?>
-                        <?php
-                        $imgKm = gambar_url($km['gambar'] ?? null);
-                        $stKm = (string) $km['status'];
-                        $stClass = $stKm === 'Tersedia' ? 'status-tersedia' : ($stKm === 'Terisi' ? 'status-terisi' : 'status-perbaikan');
-                        ?>
-                        <div class="col-sm-6 col-lg-3">
-                            <article class="kostku-card d-flex flex-column h-100">
-                                <a href="kost_detail.php?id=<?= (int) $km['kost_id'] ?>#daftar-kamar" class="kostku-card-img-wrap d-block">
-                                    <?php if ($imgKm !== null): ?>
-                                        <img src="<?= esc($imgKm) ?>" class="kostku-room-img" alt="Kamar <?= esc($km['kode_kamar']) ?>" />
-                                    <?php else: ?>
-                                        <div class="w-100 h-100 d-flex align-items-center justify-content-center" style="color: var(--text-muted);"><i class="bi bi-door-closed fs-1"></i></div>
-                                    <?php endif; ?>
-                                    <span class="position-absolute top-0 start-0 m-2 badge text-bg-dark mono-num rounded-pill px-2 py-1"><?= esc($km['kode_kamar']) ?></span>
-                                    <span class="position-absolute top-0 end-0 m-2 status-pill <?= $stClass ?>" style="background: var(--bg-glass); backdrop-filter: blur(8px);"><?= esc($stKm) ?></span>
-                                </a>
-                                <div class="p-3 d-flex flex-column flex-grow-1">
-                                    <h6 class="fw-bold mb-1"><?= esc($km['tipe_kamar']) ?></h6>
-                                    <div class="small mb-2 text-truncate" style="color: var(--text-muted);"><i class="bi bi-buildings text-electric me-1"></i><?= esc($km['nama_kost'] ?? '-') ?> &bull; <?= esc($km['kota'] ?? '-') ?></div>
-                                    <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center gap-2" style="border-color: var(--border-color) !important;">
-                                        <div class="mono-num fw-bold text-electric" style="font-size: 0.95rem;"><?= esc(rupiah($km['harga_bulanan'])) ?></div>
-                                        <a href="kost_detail.php?id=<?= (int) $km['kost_id'] ?>#daftar-kamar" class="btn btn-sm btn-kostku-primary px-3 py-1" style="font-size: 0.78rem; border-radius: 9px;">Detail</a>
+                <div class="koleksi-grid-4x2">
+                    <?php foreach ($kostHasil as $ko): ?>
+                        <?php $imgKost = gambar_url($ko['gambar'] ?? null); ?>
+                        <article class="kostku-card d-flex flex-column h-100">
+                            <a href="kost_detail.php?id=<?= (int) $ko['id'] ?>" class="kostku-card-img-wrap d-block">
+                                <?php if ($imgKost !== null): ?>
+                                    <img src="<?= esc($imgKost) ?>" class="kostku-room-img" alt="<?= esc($ko['nama_kost']) ?>" />
+                                <?php else: ?>
+                                    <div class="w-100 h-100 d-flex align-items-center justify-content-center" style="color: var(--text-muted);"><i class="bi bi-buildings fs-1"></i></div>
+                                <?php endif; ?>
+                                <span class="position-absolute top-0 start-0 m-2"><?= badge_tipe_kost((string) $ko['tipe_kost']) ?></span>
+                            </a>
+                            <div class="p-3 d-flex flex-column flex-grow-1">
+                                <h6 class="fw-bold mb-1"><?= esc($ko['nama_kost']) ?></h6>
+                                <div class="small mb-3 text-truncate" style="color: var(--text-muted);"><i class="bi bi-geo-alt-fill text-electric me-1"></i><?= esc($ko['kota']) ?> &bull; <?= esc($ko['alamat']) ?></div>
+                                <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center gap-2" style="border-color: var(--border-color) !important;">
+                                    <div>
+                                        <div class="mono-num fw-bold text-electric" style="font-size: 0.95rem;"><?= $ko['harga_min'] !== null ? esc(rupiah($ko['harga_min'])) : '-' ?></div>
+                                        <div style="font-size: 0.68rem; color: var(--text-muted);"><?= (int) $ko['tersedia'] ?> kamar tersedia</div>
                                     </div>
+                                    <a href="kost_detail.php?id=<?= (int) $ko['id'] ?>" class="btn btn-sm btn-kostku-primary px-3 py-1" style="font-size: 0.78rem; border-radius: 9px;">Detail</a>
                                 </div>
-                            </article>
-                        </div>
+                            </div>
+                        </article>
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>
         </section>
-        <?php endif; ?>
-
-        <?php if (!empty($kostPilihan)): ?>
+        <?php elseif (!empty($kostPilihan)): ?>
         <!-- Section: Kost -->
         <section id="properti-kost">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
