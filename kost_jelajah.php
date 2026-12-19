@@ -206,7 +206,7 @@ if ($kostAktif !== null && $kamarId > 0) {
             <?php if ($vidK !== null): ?>
                 <div class="kostku-static-card p-3 mb-3">
                     <h6 class="fw-bold mb-2"><i class="bi bi-camera-video text-electric me-2"></i>Video Kamar</h6>
-                    <video controls playsinline preload="metadata" class="w-100 rounded-3" style="max-height: 380px; background: #000;"><source src="<?= esc($vidK) ?>" /></video>
+                    <video controls playsinline preload="none"<?= $imgK !== null ? ' poster="' . esc($imgK) . '"' : '' ?> class="w-100 rounded-3" style="max-height: 380px; background: #000;"><source src="<?= esc($vidK) ?>" type="video/mp4" /></video>
                 </div>
             <?php endif; ?>
         </div>

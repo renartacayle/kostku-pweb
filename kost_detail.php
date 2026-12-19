@@ -89,8 +89,8 @@ public_head($kost['nama_kost'], 'kost');
             <?php if ($videoKost !== null): ?>
                 <div class="kostku-static-card p-3 p-md-4 mb-4">
                     <h5 class="fw-bold mb-3"><i class="bi bi-camera-video text-electric me-2"></i>Video Tur Kost</h5>
-                    <video controls playsinline preload="metadata" class="w-100 rounded-3" style="max-height: 440px; background: #000;">
-                        <source src="<?= esc($videoKost) ?>" />
+                    <video controls playsinline preload="none"<?= $gambarKost !== null ? ' poster="' . esc($gambarKost) . '"' : '' ?> class="w-100 rounded-3" style="max-height: 440px; background: #000;">
+                        <source src="<?= esc($videoKost) ?>" type="video/mp4" />
                         Browser Anda tidak mendukung pemutar video HTML5.
                     </video>
                 </div>
@@ -135,8 +135,8 @@ public_head($kost['nama_kost'], 'kost');
                                 <article class="kostku-card d-flex flex-column h-100">
                                     <div class="kostku-card-img-wrap">
                                         <?php if ($vid !== null): ?>
-                                            <video controls playsinline preload="metadata" class="kostku-room-img" style="object-fit: cover; background: #000;">
-                                                <source src="<?= esc($vid) ?>" />
+                                            <video controls playsinline preload="none"<?= $img !== null ? ' poster="' . esc($img) . '"' : '' ?> class="kostku-room-img" style="object-fit: cover; background: #000;">
+                                                <source src="<?= esc($vid) ?>" type="video/mp4" />
                                             </video>
                                         <?php elseif ($img !== null): ?>
                                             <img src="<?= esc($img) ?>" class="kostku-room-img" alt="Kamar <?= esc($k['kode_kamar']) ?>" />
