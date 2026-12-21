@@ -246,7 +246,11 @@ if ($resSum) {
 
     <!-- Section 2: Jelajahi Kost / Hasil Pencarian Kost -->
     <main id="kamar" class="container-fluid px-3 px-md-4 py-5" style="max-width: 1280px;">
-        <div class="d-flex justify-content-end mb-3">
+        <div class="d-flex flex-wrap justify-content-end gap-2 mb-3">
+            <div class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill small fw-semibold" style="background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-secondary);">
+                <i class="bi bi-geo-alt-fill text-electric"></i>
+                <span>Semarang, Indonesia</span>
+            </div>
             <div class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill small fw-semibold" style="background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-secondary);">
                 <i class="bi bi-clock text-electric"></i>
                 <span id="liveClock" class="mono-num"><?= esc(date('d M Y • H:i:s')) ?> WIB</span>
