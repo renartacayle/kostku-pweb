@@ -246,6 +246,12 @@ if ($resSum) {
 
     <!-- Section 2: Jelajahi Kost / Hasil Pencarian Kost -->
     <main id="kamar" class="container-fluid px-3 px-md-4 py-5" style="max-width: 1280px;">
+        <div class="d-flex justify-content-end mb-3">
+            <div class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill small fw-semibold" style="background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-secondary);">
+                <i class="bi bi-clock text-electric"></i>
+                <span id="liveClock" class="mono-num"><?= esc(date('d M Y • H:i:s')) ?> WIB</span>
+            </div>
+        </div>
         <?php if ($sedangCari): ?>
         <section id="hasil-pencarian" class="mb-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -475,6 +481,19 @@ if ($resSum) {
             try { localStorage.setItem("kostku_theme", next); } catch (e) {}
             syncThemeUI();
         });
+
+        (function () {
+            const el = document.getElementById("liveClock");
+            if (!el) return;
+            function updateClock() {
+                const now = new Date();
+                const tgl = now.toLocaleDateString("id-ID", { weekday: "long", day: "2-digit", month: "short", year: "numeric" });
+                const jam = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).replace(/\./g, ":");
+                el.textContent = tgl + " \u2022 " + jam + " WIB";
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+        })();
     </script>
 </body>
 </html>
